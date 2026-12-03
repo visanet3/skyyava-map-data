@@ -28,6 +28,16 @@ java -Xmx12g -jar tools/planetiler.jar --osm-path=$W/zone.osm.pbf --output=$OUT/
   --bounds="$BBOX" --maxzoom=14 --languages=ru,en --force
 echo "::endgroup::"
 
+echo "::group::Дополнительные объекты (ЛЭП, вышки, просеки, заборы)"
+osmium tags-filter --overwrite $W/zone.osm.pbf nw/power=line,minor_line,cable,tower,pole,substation \
+  nw/man_made=mast,communications_tower,tower,water_tower,chimney,cutline,embankment \
+  w/barrier=fence,wall,retaining_wall w/natural=tree_row n/natural=spring -o $W/extra.osm.pbf
+osmium export --overwrite -f geojsonseq -a type -u type_id $W/extra.osm.pbf -o $W/extra-raw.geojsons
+python3 scripts/extra.py $W/extra-raw.geojsons $W/extra.geojsons
+tippecanoe -q -f -o $W/extra.mbtiles -l extra -Z11 -z14 --no-tile-size-limit --no-feature-limit -r1 $W/extra.geojsons
+tools/pmtiles convert $W/extra.mbtiles $OUT/extra.pmtiles
+echo "::endgroup::"
+
 echo "::group::Рельеф (Copernicus GLO-30)"
 TIFS=()
 for lat in 54 55; do for lon in 036 037 038; do
@@ -62,15 +72,15 @@ VER=$(date -u +%Y%m%d)
 python3 - "$VER" "${OSM_DATE:-}" <<'PY'
 import hashlib, json, os, sys
 ver, osm = sys.argv[1], sys.argv[2]
-env = dict(l.split('=', 1) for l in open('scripts/zone.env', encoding='utf-8') if '=' in l and not l.startswith('#'))
+env = {k.strip(): v.strip().strip('"') for k, v in (l.split('=', 1) for l in open('scripts/zone.env', encoding='utf-8') if '=' in l and not l.startswith('#'))}
 files = []
-for n in ['zone.pmtiles', 'contours.pmtiles', 'dem.pmtiles']:
+for n in ['zone.pmtiles', 'extra.pmtiles', 'contours.pmtiles', 'dem.pmtiles']:
     p = os.path.join('dist', n); h = hashlib.sha256()
     with open(p, 'rb') as f:
         for ch in iter(lambda: f.read(1 << 20), b''): h.update(ch)
     files.append({'name': n, 'size': os.path.getsize(p), 'sha256': h.hexdigest()})
-m = {'version': ver, 'osmDate': osm, 'zone': env['ZONE_NAME'].strip('"'), 'center': [float(env['CENTER_LON']), float(env['CENTER_LAT'])],
-     'radiusKm': float(env['RADIUS_KM']), 'bbox': [float(v) for v in env['BBOX'].strip('"').split(',')], 'files': files}
+m = {'version': ver, 'osmDate': osm, 'zone': env['ZONE_NAME'], 'center': [float(env['CENTER_LON']), float(env['CENTER_LAT'])],
+     'radiusKm': float(env['RADIUS_KM']), 'bbox': [float(v) for v in env['BBOX'].split(',')], 'files': files}
 json.dump(m, open('dist/manifest.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(m, ensure_ascii=False, indent=1))
 PY
