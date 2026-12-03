@@ -15,4 +15,4 @@
 
 Данные: © участники OpenStreetMap (ODbL 1.0); Copernicus DEM GLO-30 © DLR e.V. 2010–2014 и © Airbus Defence and Space GmbH 2014–2018, предоставлено в рамках программы Copernicus (ЕС/ЕКА).
 
-Сборка вручную: `scripts/build.sh` (нужны Java 21, GDAL, osmium, tippecanoe, pmtiles, planetiler.jar в `tools/`).
+Сборка вручную: `scripts/build.sh` (нужны Java 25, GDAL, osmium, tippecanoe, pmtiles, planetiler.jar в `tools/`).
