@@ -74,7 +74,7 @@ jobs:
           VER=$(python3 -c "import json;print(json.load(open('dist/manifest.json'))['version'])")
           TAG="map-$VER-${{ github.run_number }}"
           SIZES=$(python3 -c "import json;m=json.load(open('dist/manifest.json'));print(', '.join(f\"{f['name']} {f['size']//1048576} МБ\" for f in m['files']))")
-          gh release create "$TAG" dist/manifest.json dist/zone.pmtiles dist/extra.pmtiles dist/contours.pmtiles dist/dem.pmtiles \
-            --title "Карта зоны $VER" --notes "Офлайн-карта зоны Домодедово + 50 км. Данные © участники OpenStreetMap (ODbL), рельеф Copernicus DEM GLO-30. Файлы: $SIZES" --latest
+          gh release create "$TAG" dist/manifest.json dist/zone.pmtiles dist/extra.pmtiles dist/contours.pmtiles dist/dem.pmtiles dist/dsm.pmtiles \
+            --title "Карта зоны $VER" --notes "Офлайн-карта зоны Домодедово + 50 км. Данные © участники OpenStreetMap (ODbL), рельеф Copernicus DEM GLO-30 и GEDTM30 (OpenGeoHub, CC BY 4.0). Файлы: $SIZES" --latest
           # оставляем три последних выпуска
           gh release list --limit 100 --json tagName --jq '.[3:][].tagName' | xargs -r -n1 gh release delete --cleanup-tag -y
