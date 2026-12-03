@@ -26,7 +26,7 @@ for lat in 54 55; do for lon in 036 037 038; do
   TIFS+=("$W/$n.tif")
 done; done
 gdalbuildvrt -q $W/dem.vrt "${TIFS[@]}"
-gdalwarp -q -overwrite -te $MINX $MINY $MAXX $MAXY -t_srs EPSG:3857 -tr 20 20 -r cubic -co COMPRESS=DEFLATE -co TILED=YES $W/dem.vrt $W/dem3857.tif
+gdalwarp -q -overwrite -te $MINX $MINY $MAXX $MAXY -te_srs EPSG:4326 -t_srs EPSG:3857 -tr 20 20 -r cubic -co COMPRESS=DEFLATE -co TILED=YES $W/dem.vrt $W/dem3857.tif
 python3 scripts/smooth.py $W/dem3857.tif $W/dem_light.tif 0.8      # для теней и профиля
 python3 scripts/smooth.py $W/dem3857.tif $W/dem_contour.tif 2.2    # для горизонталей
 echo "::endgroup::"

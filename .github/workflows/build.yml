@@ -50,6 +50,16 @@ jobs:
           tools/pmtiles version || true
           tippecanoe --version
 
+      - name: Неделя
+        id: week
+        run: echo "w=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Кэш выгрузки OSM на неделю
+        uses: actions/cache@v4
+        with:
+          path: work/cfd.osm.pbf
+          key: osm-cfd-${{ steps.week.outputs.w }}
+
       - name: Кэш исходников
         uses: actions/cache@v4
         with:
