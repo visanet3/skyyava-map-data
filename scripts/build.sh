@@ -7,9 +7,19 @@ W=work; OUT=dist; mkdir -p $W $OUT
 IFS=, read -r MINX MINY MAXX MAXY <<< "$BBOX"
 
 echo "::group::OpenStreetMap"
-[ -f $W/cfd.osm.pbf ] || curl -fsSL --retry 6 --retry-all-errors --retry-delay 30 --connect-timeout 30 -o $W/cfd.osm.pbf https://download.geofabrik.de/russia/central-fed-district-latest.osm.pbf
+CURL="curl -fsSL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30"
+if [ ! -s $W/cfd.osm.pbf ]; then
+  # основной источник — Geofabrik; запасной — openstreetmap.fr (Москва + Московская область, склеенные)
+  if ! $CURL -o $W/cfd.osm.pbf https://download.geofabrik.de/russia/central-fed-district-latest.osm.pbf; then
+    echo "Geofabrik недоступен, беру выгрузки openstreetmap.fr"
+    FR=https://download.openstreetmap.fr/extracts/russia/central_federal_district
+    $CURL -o $W/msk.osm.pbf $FR/moscow-latest.osm.pbf
+    $CURL -o $W/mo.osm.pbf $FR/moscow_oblast-latest.osm.pbf
+    osmium merge --overwrite $W/msk.osm.pbf $W/mo.osm.pbf -o $W/cfd.osm.pbf
+  fi
+fi
 osmium extract --overwrite -b "$BBOX" -s smart $W/cfd.osm.pbf -o $W/zone.osm.pbf
-OSM_DATE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp $W/cfd.osm.pbf || true)
+OSM_DATE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp $W/cfd.osm.pbf 2>/dev/null || osmium fileinfo -e -g data.timestamp.last $W/zone.osm.pbf 2>/dev/null || true)
 echo "Данные OSM на: ${OSM_DATE:-неизвестно}"
 echo "::endgroup::"
 
