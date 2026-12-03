@@ -28,10 +28,12 @@ java -Xmx12g -jar tools/planetiler.jar --osm-path=$W/zone.osm.pbf --output=$OUT/
   --bounds="$BBOX" --maxzoom=14 --languages=ru,en --force
 echo "::endgroup::"
 
-echo "::group::Дополнительные объекты (ЛЭП, вышки, просеки, заборы)"
+echo "::group::Дополнительные объекты (ЛЭП, вышки, просеки, заборы, шлагбаумы, охотничьи вышки, броды)"
 osmium tags-filter --overwrite $W/zone.osm.pbf nw/power=line,minor_line,cable,tower,pole,substation \
   nw/man_made=mast,communications_tower,tower,water_tower,chimney,cutline,embankment \
-  w/barrier=fence,wall,retaining_wall w/natural=tree_row n/natural=spring -o $W/extra.osm.pbf
+  w/barrier=fence,wall,retaining_wall w/natural=tree_row n/natural=spring \
+  n/barrier=gate,lift_gate,swing_gate n/amenity=hunting_stand,drinking_water n/tourism=viewpoint n/historic n/man_made=water_well n/ford=yes n/highway=ford \
+  -o $W/extra.osm.pbf
 osmium export --overwrite -f geojsonseq -a type -u type_id $W/extra.osm.pbf -o $W/extra-raw.geojsons
 python3 scripts/extra.py $W/extra-raw.geojsons $W/extra.geojsons
 tippecanoe -q -f -o $W/extra.mbtiles -l extra -Z11 -z14 --no-tile-size-limit --no-feature-limit -r1 $W/extra.geojsons

@@ -25,6 +25,12 @@ def kind(t):
     if b in ('fence', 'wall', 'retaining_wall'): return 'fence', 14
     if n == 'tree_row': return 'tree_row', 13
     if n == 'spring': return 'spring', 13
+    if b in ('gate', 'lift_gate', 'swing_gate'): return 'gate', 14
+    if t.get('amenity') == 'hunting_stand': return 'hunting_stand', 13
+    if t.get('tourism') == 'viewpoint': return 'viewpoint', 13
+    if t.get('historic') in ('memorial', 'monument', 'ruins', 'archaeological_site', 'wayside_cross', 'wayside_shrine', 'castle', 'manor', 'fort', 'tomb'): return 'historic', 13
+    if mm == 'water_well' or t.get('amenity') == 'drinking_water': return 'well', 14
+    if t.get('ford') == 'yes' or t.get('highway') == 'ford': return 'ford', 14
     return None, None
 
 src, dst = sys.argv[1], sys.argv[2]
@@ -37,7 +43,9 @@ with open(src, encoding='utf-8') as f, open(dst, 'w', encoding='utf-8') as out:
         k, minz = kind(t)
         if not k: continue
         g = ft['geometry']
-        if k in ('power_tower', 'power_pole', 'mast', 'chimney', 'spring') and g['type'] != 'Point':
+        if k in ('power_tower', 'power_pole', 'mast', 'chimney', 'spring', 'gate', 'hunting_stand', 'viewpoint', 'well', 'ford') and g['type'] != 'Point':
+            continue
+        if k == 'historic' and g['type'] != 'Point':
             continue
         if k == 'substation' and g['type'] == 'Polygon':
             pass
