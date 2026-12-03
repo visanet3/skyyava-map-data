@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Рельеф для приложения: тайлы terrarium (PNG 256) z8–13 в MBTiles.
+"""Рельеф для приложения: тайлы terrarium (PNG 256) z8–12 в MBTiles.
 Вход: GeoTIFF в EPSG:3857 (сглаженный DEM). Выход: dem.mbtiles → pmtiles convert."""
 import math, sqlite3, sys, io
 import numpy as np
@@ -24,12 +24,12 @@ db = sqlite3.connect(out)
 db.executescript("""CREATE TABLE IF NOT EXISTS metadata (name text, value text);
 CREATE TABLE IF NOT EXISTS tiles (zoom_level integer, tile_column integer, tile_row integer, tile_data blob);
 CREATE UNIQUE INDEX IF NOT EXISTS tile_index on tiles (zoom_level, tile_column, tile_row);""")
-meta = {'name': 'SkyYava DEM', 'format': 'png', 'type': 'baselayer', 'minzoom': '8', 'maxzoom': '13',
+meta = {'name': 'SkyYava DEM', 'format': 'png', 'type': 'baselayer', 'minzoom': '8', 'maxzoom': '12',
         'bounds': f'{W},{S},{E},{N}', 'encoding': 'terrarium', 'attribution': 'Copernicus DEM GLO-30, GEDTM30 (OpenGeoHub, CC BY 4.0)'}
 db.executemany('INSERT INTO metadata VALUES (?,?)', meta.items())
 ds = gdal.Open(src)
 count = 0
-for z in range(8, 14):
+for z in range(8, 13):
     for x in range(lon2x(W, z), lon2x(E, z) + 1):
         for y in range(lat2y(N, z), lat2y(S, z) + 1):
             b = tile_bounds(x, y, z)
