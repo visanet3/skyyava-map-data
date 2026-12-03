@@ -15,7 +15,7 @@ echo "::endgroup::"
 
 echo "::group::Векторные тайлы (Planetiler)"
 java -Xmx12g -jar tools/planetiler.jar --osm-path=$W/zone.osm.pbf --output=$OUT/zone.pmtiles --download --download-dir=$W/sources \
-  --bounds="$BBOX" --maxzoom=14 --languages=ru,en --force --nodemap-type=array --building_merge_z13=false
+  --bounds="$BBOX" --maxzoom=14 --languages=ru,en --force
 echo "::endgroup::"
 
 echo "::group::Рельеф (Copernicus GLO-30)"
