@@ -7,7 +7,7 @@ W=work; OUT=dist; mkdir -p $W $OUT
 IFS=, read -r MINX MINY MAXX MAXY <<< "$BBOX"
 
 echo "::group::OpenStreetMap"
-[ -f $W/cfd.osm.pbf ] || curl -fsSL -o $W/cfd.osm.pbf https://download.geofabrik.de/russia/central-fed-district-latest.osm.pbf
+[ -f $W/cfd.osm.pbf ] || curl -fsSL --retry 6 --retry-all-errors --retry-delay 30 --connect-timeout 30 -o $W/cfd.osm.pbf https://download.geofabrik.de/russia/central-fed-district-latest.osm.pbf
 osmium extract --overwrite -b "$BBOX" -s smart $W/cfd.osm.pbf -o $W/zone.osm.pbf
 OSM_DATE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp $W/cfd.osm.pbf || true)
 echo "Данные OSM на: ${OSM_DATE:-неизвестно}"
@@ -22,7 +22,7 @@ echo "::group::Рельеф (Copernicus GLO-30)"
 TIFS=()
 for lat in 54 55; do for lon in 036 037 038; do
   n="Copernicus_DSM_COG_10_N${lat}_00_E${lon}_00_DEM"
-  [ -f $W/$n.tif ] || curl -fsSL -o $W/$n.tif "https://copernicus-dem-30m.s3.amazonaws.com/$n/$n.tif"
+  [ -f $W/$n.tif ] || curl -fsSL --retry 6 --retry-all-errors --retry-delay 30 --connect-timeout 30 -o $W/$n.tif "https://copernicus-dem-30m.s3.amazonaws.com/$n/$n.tif"
   TIFS+=("$W/$n.tif")
 done; done
 gdalbuildvrt -q $W/dem.vrt "${TIFS[@]}"
